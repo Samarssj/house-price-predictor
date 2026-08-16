@@ -3,286 +3,328 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>House Price Prediction</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css">
+    <meta name="theme-color" content="#132b24">
+    <meta name="description" content="A real-estate inspired house price prediction dashboard.">
+    <title>Havenly | House Price Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
     <style>
+        :root {
+            --ink: #18211e;
+            --muted: #69756f;
+            --cream: #f5f6f1;
+            --paper: #ffffff;
+            --line: #e3e8e3;
+            --forest: #163b2e;
+            --forest-2: #245643;
+            --sage: #dce9df;
+            --mint: #bfe1c9;
+            --terracotta: #d97755;
+            --gold: #d6a957;
+            --shadow: 0 22px 55px rgba(22, 59, 46, .11);
+            --ease: cubic-bezier(.23, 1, .32, 1);
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
         body {
-            background-image: url('https://picsum.photos/1920/1080');
-            background-size: cover;
-            background-attachment: fixed;
-            font-family: 'Open Sans', sans-serif;
+            margin: 0;
+            color: var(--ink);
+            background: var(--cream);
+            font-family: 'DM Sans', sans-serif;
+            line-height: 1.5;
         }
-        .container {
-            width: 50%;
-            margin: 40px auto;
-            background-color: #fff;
-            padding: 20px;
-            border: 1px solid #ddd;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            background-image: linear-gradient(to bottom, #f7f7f7, #fff);
+        button, input { font: inherit; }
+        button { cursor: pointer; }
+        button:active { transform: scale(.98); }
+        .page-shell { min-height: 100vh; overflow: hidden; }
+        .topbar {
+            position: relative;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 24px 28px;
         }
-        .form-group {
-            margin-bottom: 20px;
+        .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; font-weight: 700; letter-spacing: -.02em; }
+        .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 13px; background: var(--forest); color: #fff; box-shadow: 0 8px 18px rgba(22, 59, 46, .2); }
+        .brand-mark svg { width: 21px; height: 21px; }
+        .brand-name { font-size: 19px; }
+        .brand-name span { color: var(--terracotta); }
+        .nav-actions { display: flex; align-items: center; gap: 14px; }
+        .nav-note { color: var(--muted); font-size: 13px; }
+        .profile-pill, .sign-in-link { border: 0; background: transparent; color: var(--forest); font-weight: 700; font-size: 14px; }
+        .profile-pill { display: none; align-items: center; gap: 9px; padding: 8px 13px 8px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); }
+        .profile-pill.visible { display: inline-flex; }
+        .avatar { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; background: var(--sage); color: var(--forest); font-size: 12px; font-weight: 700; }
+        .sign-in-link { padding: 10px 16px; border-radius: 999px; background: var(--forest); color: #fff; transition: transform .18s var(--ease), background .18s var(--ease); }
+        .sign-in-link:hover { background: var(--forest-2); transform: translateY(-2px); }
+
+        .hero-wrap { max-width: 1240px; margin: 0 auto; padding: 30px 28px 0; }
+        .hero {
+            position: relative;
+            min-height: 355px;
+            display: flex;
+            align-items: flex-end;
+            overflow: hidden;
+            border-radius: 30px;
+            background: linear-gradient(100deg, rgba(13, 40, 31, .97) 0%, rgba(22, 59, 46, .86) 48%, rgba(22, 59, 46, .16) 100%), url('./hero-house.jpg') center 42% / cover;
+            color: white;
+            box-shadow: var(--shadow);
         }
-        label {
-            display: block;
-            margin-bottom: 10px;
+        .hero::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 80% 20%, rgba(255,255,255,.18), transparent 26%); pointer-events: none; }
+        .hero-copy { position: relative; z-index: 1; max-width: 620px; padding: 54px 56px 52px; }
+        .eyebrow { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 17px; color: var(--mint); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+        .eyebrow::before { content: ''; width: 25px; height: 1px; background: var(--mint); }
+        h1, h2, h3, p { margin-top: 0; }
+        h1 { max-width: 590px; margin-bottom: 16px; font-family: 'Playfair Display', serif; font-size: clamp(40px, 5vw, 67px); line-height: 1.03; letter-spacing: -.04em; }
+        .hero-copy p { max-width: 520px; margin-bottom: 0; color: rgba(255,255,255,.75); font-size: 17px; }
+        .hero-badge { position: absolute; z-index: 1; top: 30px; right: 30px; display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; background: rgba(255,255,255,.12); backdrop-filter: blur(10px); color: #fff; font-size: 12px; font-weight: 600; }
+        .hero-badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #91e6a7; box-shadow: 0 0 0 4px rgba(145,230,167,.14); }
+
+        .workspace { max-width: 1240px; margin: 0 auto; padding: 28px 28px 68px; }
+        .status-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 2px 18px; }
+        .status-row h2 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
+        .status-row p { margin: 0; color: var(--muted); font-size: 13px; }
+        .status-chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border-radius: 999px; color: var(--forest-2); background: var(--sage); font-size: 12px; font-weight: 700; }
+        .status-chip span { width: 7px; height: 7px; border-radius: 50%; background: #56a86f; }
+        .dashboard-grid { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 22px; align-items: start; }
+        .card { background: var(--paper); border: 1px solid rgba(221, 229, 221, .8); border-radius: 22px; box-shadow: 0 12px 32px rgba(22, 59, 46, .06); }
+        .form-card { padding: 26px; }
+        .card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+        .card-heading h3 { margin-bottom: 5px; font-size: 18px; letter-spacing: -.025em; }
+        .card-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+        .mini-icon { display: grid; place-items: center; flex: 0 0 auto; width: 38px; height: 38px; border-radius: 12px; background: var(--sage); color: var(--forest); }
+        .mini-icon svg { width: 19px; height: 19px; }
+        .field { margin-bottom: 17px; }
+        .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+        .input-wrap { position: relative; }
+        .input-wrap input { width: 100%; padding: 14px 45px 14px 14px; border: 1px solid var(--line); border-radius: 12px; outline: none; background: #fbfcfa; color: var(--ink); font-size: 15px; transition: border .18s var(--ease), box-shadow .18s var(--ease), background .18s var(--ease); }
+        .input-wrap input:focus { border-color: var(--forest-2); background: #fff; box-shadow: 0 0 0 4px rgba(36, 86, 67, .1); }
+        .input-suffix { position: absolute; top: 50%; right: 14px; transform: translateY(-50%); color: #9aa59e; font-size: 12px; font-weight: 700; }
+        .helper { margin: 8px 0 0; color: #9aa59e; font-size: 11px; }
+        .primary-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 6px; padding: 15px 18px; border: 0; border-radius: 12px; background: var(--terracotta); color: #fff; font-weight: 700; box-shadow: 0 9px 18px rgba(217,119,85,.22); transition: transform .18s var(--ease), background .18s var(--ease), box-shadow .18s var(--ease); }
+        .primary-btn:hover { background: #c76545; box-shadow: 0 13px 24px rgba(217,119,85,.3); transform: translateY(-2px); }
+        .primary-btn svg { width: 17px; height: 17px; }
+        .form-footnote { display: flex; align-items: flex-start; gap: 8px; margin: 16px 0 0; color: #8d9892; font-size: 11px; line-height: 1.45; }
+        .form-footnote svg { flex: 0 0 auto; width: 14px; height: 14px; margin-top: 1px; color: var(--forest-2); }
+
+        .results-column { min-width: 0; }
+        .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+        .metric-card { padding: 18px; }
+        .metric-label { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+        .metric-value { margin: 8px 0 0; color: var(--forest); font-family: 'Playfair Display', serif; font-size: 27px; letter-spacing: -.04em; }
+        .metric-sub { margin: 4px 0 0; color: #95a099; font-size: 11px; }
+        .chart-card { padding: 24px 24px 17px; }
+        .chart-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
+        .chart-header h3 { margin-bottom: 4px; font-size: 18px; letter-spacing: -.025em; }
+        .chart-header p { margin: 0; color: var(--muted); font-size: 13px; }
+        .chart-legend { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+        .chart-legend i { width: 8px; height: 8px; border-radius: 50%; background: var(--terracotta); }
+        .chart-wrap { position: relative; height: 285px; }
+        .chart-empty { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: #9aa59e; font-size: 13px; text-align: center; }
+        .chart-empty strong { display: block; margin-bottom: 4px; color: var(--forest); font-size: 14px; }
+        .chart-empty.hidden { display: none; }
+        .chart-caption { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; padding-top: 14px; border-top: 1px solid #edf0ed; color: #9aa59e; font-size: 11px; }
+        .chart-caption svg { width: 14px; height: 14px; color: var(--forest-2); }
+        .insight-card { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 18px; padding: 20px 22px; background: var(--forest); color: #fff; }
+        .insight-copy { display: flex; align-items: flex-start; gap: 13px; }
+        .insight-copy .mini-icon { background: rgba(255,255,255,.11); color: var(--mint); }
+        .insight-copy h3 { margin-bottom: 4px; font-size: 15px; }
+        .insight-copy p { max-width: 510px; margin: 0; color: rgba(255,255,255,.63); font-size: 12px; }
+        .insight-value { flex: 0 0 auto; color: var(--mint); font-family: 'Playfair Display', serif; font-size: 25px; white-space: nowrap; }
+        footer { max-width: 1240px; margin: 0 auto; padding: 0 28px 28px; color: #9aa59e; font-size: 11px; }
+
+        .modal-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(15, 34, 27, .55); backdrop-filter: blur(7px); opacity: 0; visibility: hidden; transition: opacity .2s var(--ease), visibility .2s var(--ease); }
+        .modal-backdrop.open { opacity: 1; visibility: visible; }
+        .modal { width: min(100%, 410px); padding: 27px; border-radius: 22px; background: var(--paper); box-shadow: 0 25px 80px rgba(7, 28, 19, .25); transform: translateY(12px) scale(.97); transition: transform .22s var(--ease); }
+        .modal-backdrop.open .modal { transform: translateY(0) scale(1); }
+        .modal-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 22px; }
+        .modal h3 { margin-bottom: 5px; font-size: 21px; }
+        .modal p { margin: 0; color: var(--muted); font-size: 13px; }
+        .close-btn { display: grid; place-items: center; width: 31px; height: 31px; border: 0; border-radius: 50%; background: var(--cream); color: var(--muted); }
+        .close-btn svg { width: 16px; height: 16px; }
+        .modal .primary-btn { margin-top: 10px; }
+        .demo-credentials { margin-top: 15px; padding: 11px 12px; border-radius: 10px; background: var(--cream); color: var(--muted); font-size: 11px; }
+        .demo-credentials strong { color: var(--forest); }
+        .error-message { min-height: 17px; margin: 9px 0 0; color: #b84e38; font-size: 11px; }
+        .toast { position: fixed; z-index: 30; right: 24px; bottom: 24px; max-width: 300px; padding: 13px 16px; border-radius: 12px; background: var(--forest); color: #fff; box-shadow: var(--shadow); font-size: 13px; transform: translateY(22px); opacity: 0; pointer-events: none; transition: opacity .2s var(--ease), transform .2s var(--ease); }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .loading { opacity: .75; pointer-events: none; }
+        @media (max-width: 900px) { .dashboard-grid { grid-template-columns: 1fr; } .form-card { max-width: none; } }
+        @media (max-width: 680px) {
+            .topbar, .hero-wrap, .workspace, footer { padding-left: 18px; padding-right: 18px; }
+            .topbar { padding-top: 18px; padding-bottom: 18px; }
+            .nav-note { display: none; }
+            .hero { min-height: 430px; border-radius: 23px; background-position: 62% center; }
+            .hero-copy { padding: 40px 27px 34px; align-self: flex-end; }
+            .hero-badge { top: 20px; right: 20px; }
+            h1 { font-size: 46px; }
+            .status-row { align-items: flex-start; flex-direction: column; }
+            .metrics { gap: 8px; }
+            .metric-card { padding: 14px 12px; }
+            .metric-value { font-size: 21px; }
+            .chart-card { padding: 19px 15px 15px; }
+            .chart-header { flex-direction: column; }
+            .chart-wrap { height: 240px; }
+            .insight-card { align-items: flex-start; flex-direction: column; }
+            .insight-value { margin-left: 51px; }
         }
-        .form-control {
-            border-radius: 5px;
-            padding: 10px;
-        }
-        #predict-btn {
-            background-color: #4CAF50;
-            color: #fff;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: background-color 0.3s ease;
-        }
-        #predict-btn:hover {
-            background-color: #3e8e41;
-        }
-        #price-modal {
-            background-color: #fff;
-            border: 1px solid #ddd;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            padding: 20px;
-        }
-        #price-modal .modal-header {
-            border-bottom: none;
-        }
-        #price-modal .modal-title {
-            font-size: 24px;
-            font-weight: bold;
-        }
-        #price-modal .modal-body {
-            padding: 20px;
-        }
-        #price-modal .btn-close {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            font-size: 24px;
-            cursor: pointer;
-        }
-        .house-image {
-            width: 100%;
-            height: 200px;
-            margin-bottom: 20px;
-            border-radius: 10px;
-        }
-        .navbar {
-            background-color: #4CAF50;
-            padding: 1rem;
-            border-bottom: 1px solid #ddd;
-        }
-        .navbar-brand {
-            color: #fff;
-            font-size: 24px;
-            font-weight: bold;
-            margin-right: 20px;
-        }
-        .navbar-nav {
-            margin-left: auto;
-        }
-        .nav-link {
-            color: #fff;
-            padding: 10px;
-        }
-        .nav-link:hover {
-            color: #ddd;
-        }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
     </style>
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="#">House Price Prediction</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link" id="sign-in-btn" href="#">Sign In</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" id="sign-out-btn" href="#" style="display: none;">Sign Out</a>
-                    </li>
-                </ul>
+    <div class="page-shell">
+        <header class="topbar">
+            <a class="brand" href="#top" aria-label="Havenly home">
+                <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10Z"/><path d="M9 21v-6h6v6"/></svg></span>
+                <span class="brand-name">haven<span>ly</span></span>
+            </a>
+            <div class="nav-actions">
+                <span class="nav-note">Private market intelligence, made simple</span>
+                <button class="sign-in-link" id="sign-in-btn" type="button">Sign in</button>
+                <button class="profile-pill" id="profile-pill" type="button"><span class="avatar">A</span><span>Sign out</span></button>
             </div>
-        </div>
-    </nav>
-    <div class="container">
-        <h2>House Price Prediction</h2>
-        <img class="house-image" id="house-image" src="https://picsum.photos/200/300" alt="House Image">
-        <form>
-            <div class="form-group">
-                <label for="bedrooms">Number of Bedrooms:</label>
-                <input type="number" class="form-control" id="bedrooms" placeholder="Enter number of bedrooms">
-            </div>
-            <div class="form-group">
-                <label for="bathrooms">Number of Bathrooms:</label>
-                <input type="number" class="form-control" id="bathrooms" placeholder="Enter number of bathrooms">
-            </div>
-            <div class="form-group">
-                <label for="sqft">Square Footage:</label>
-                <input type="number" class="form-control" id="sqft" placeholder="Enter square footage">
-            </div>
-            <button type="button" class="btn" id="predict-btn">Predict Price</button>
-        </form>
-        <div class="modal fade" id="price-modal" tabindex="-1" role="dialog" aria-labelledby="price-modal-label" aria-hidden="true">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="price-modal-label">Predicted Price</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </header>
+
+        <main id="top">
+            <section class="hero-wrap" aria-labelledby="hero-title">
+                <div class="hero">
+                    <div class="hero-copy">
+                        <div class="eyebrow">Property intelligence</div>
+                        <h1>Know what your next home is worth.</h1>
+                        <p>Explore an instant, transparent estimate built around the details that make a property feel like home.</p>
                     </div>
-                    <div class="modal-body">
-                        <p id="predicted-price"></p>
-                    </div>
+                    <div class="hero-badge">Live prediction workspace</div>
                 </div>
-            </div>
-        </div>
-        <div class="modal fade" id="sign-in-modal" tabindex="-1" role="dialog" aria-labelledby="sign-in-modal-label" aria-hidden="true">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="sign-in-modal-label">Sign In</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <form>
-                            <div class="form-group">
-                                <label for="username">Username:</label>
-                                <input type="text" class="form-control" id="username" placeholder="Enter username">
+            </section>
+
+            <section class="workspace" aria-labelledby="workspace-title">
+                <div class="status-row">
+                    <div><h2 id="workspace-title">Estimate a property</h2><p>Adjust the home profile to see the market curve respond.</p></div>
+                    <div class="status-chip"><span></span> Model online</div>
+                </div>
+                <div class="dashboard-grid">
+                    <section class="card form-card" aria-labelledby="form-title">
+                        <div class="card-heading">
+                            <div><h3 id="form-title">Home profile</h3><p>Start with three essential signals.</p></div>
+                            <span class="mini-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10Z"/><path d="M9 21v-6h6v6"/></svg></span>
+                        </div>
+                        <form id="prediction-form">
+                            <div class="field-row">
+                                <div class="field"><label for="bedrooms">Bedrooms</label><div class="input-wrap"><input id="bedrooms" name="bedrooms" type="number" min="1" max="20" value="3" required><span class="input-suffix">beds</span></div></div>
+                                <div class="field"><label for="bathrooms">Bathrooms</label><div class="input-wrap"><input id="bathrooms" name="bathrooms" type="number" min="1" max="20" step="0.5" value="2" required><span class="input-suffix">baths</span></div></div>
                             </div>
-                            <div class="form-group">
-                                <label for="password">Password:</label>
-                                <input type="password" class="form-control" id="password" placeholder="Enter password">
-                            </div>
-                            <button type="button" class="btn" id="sign-in-submit">Sign In</button>
+                            <div class="field"><label for="sqft">Interior space</label><div class="input-wrap"><input id="sqft" name="sqft" type="number" min="200" max="20000" value="1850" required><span class="input-suffix">sq ft</span></div><p class="helper">Usable interior area, excluding outdoor space.</p></div>
+                            <button class="primary-btn" id="predict-btn" type="submit"><span>Run valuation</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
                         </form>
+                        <p class="form-footnote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>For exploration only. Always pair this estimate with local comps and an expert opinion.</p>
+                    </section>
+
+                    <div class="results-column">
+                        <div class="metrics">
+                            <div class="card metric-card"><div class="metric-label">Estimated value</div><div class="metric-value" id="price-metric">—</div><div class="metric-sub" id="price-sub">Run a valuation to begin</div></div>
+                            <div class="card metric-card"><div class="metric-label">Price / sq ft</div><div class="metric-value" id="ppsf-metric">—</div><div class="metric-sub">Based on interior area</div></div>
+                            <div class="card metric-card"><div class="metric-label">30-year estimate</div><div class="metric-value" id="monthly-metric">—</div><div class="metric-sub">Illustrative monthly payment</div></div>
+                        </div>
+                        <section class="card chart-card" aria-labelledby="chart-title">
+                            <div class="chart-header"><div><h3 id="chart-title">Pricing curve</h3><p>How estimated value changes with interior space.</p></div><span class="chart-legend"><i></i> Your property</span></div>
+                            <div class="chart-wrap"><canvas id="pricing-chart" aria-label="Estimated property value by square footage" role="img"></canvas><div class="chart-empty" id="chart-empty"><div><strong>Your market curve is ready.</strong>Run a valuation to plot your property.</div></div></div>
+                            <p class="chart-caption"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>Live chart generated from the same formula as the prediction API.</p>
+                        </section>
+                        <section class="card insight-card" aria-live="polite"><div class="insight-copy"><span class="mini-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-8"/><path d="M14 7h7v7"/></svg></span><div><h3 id="insight-title">Your next insight</h3><p id="insight-copy">A valuation will reveal price movement across comparable home sizes.</p></div></div><div class="insight-value" id="insight-value">—</div></section>
                     </div>
                 </div>
-            </div>
-        </div>
-        <div class="modal fade" id="sign-in-success-modal" tabindex="-1" role="dialog" aria-labelledby="sign-in-success-modal-label" aria-hidden="true">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="sign-in-success-modal-label">Sign In Success</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p>Sign in successful!</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="modal fade" id="sign-out-success-modal" tabindex="-1" role="dialog" aria-labelledby="sign-out-success-modal-label" aria-hidden="true">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="sign-out-success-modal-label">Sign Out Success</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p>Sign out successful!</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="modal fade" id="invalid-credentials-modal" tabindex="-1" role="dialog" aria-labelledby="invalid-credentials-modal-label" aria-hidden="true">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="invalid-credentials-modal-label">Invalid Credentials</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p>Invalid username or password. Please try again.</p>
-                    </div>
-                </div>
-            </div>
+            </section>
+        </main>
+        <footer>Havenly valuation workspace · Demo model for product exploration</footer>
+    </div>
+
+    <div class="modal-backdrop" id="sign-in-modal" role="dialog" aria-modal="true" aria-labelledby="sign-in-title">
+        <div class="modal">
+            <div class="modal-top"><div><h3 id="sign-in-title">Welcome back</h3><p>Sign in to unlock your private valuation workspace.</p></div><button class="close-btn" id="close-modal" type="button" aria-label="Close sign in dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+            <form id="sign-in-form">
+                <div class="field"><label for="username">Username</label><div class="input-wrap"><input id="username" type="text" autocomplete="username" placeholder="Enter username" required></div></div>
+                <div class="field"><label for="password">Password</label><div class="input-wrap"><input id="password" type="password" autocomplete="current-password" placeholder="Enter password" required></div></div>
+                <button class="primary-btn" type="submit">Enter workspace</button>
+                <div class="error-message" id="login-error" role="alert"></div>
+            </form>
+            <div class="demo-credentials">Demo access: <strong>admin</strong> / <strong>password</strong></div>
         </div>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
-    <script>
-        $(document).ready(function () {
-            const signInSection = {
-                username: "admin",
-                password: "password"
-            };
-            let userSignedIn = false;
-            const signOutBtn = $('#sign-out-btn');
-            const signInBtn = $('#sign-in-btn');
-            const signInSubmit = $('#sign-in-submit');
-            const signInModal = $('#sign-in-modal');
-            const signOutSuccessModal = $('#sign-out-success-modal');
-            const signInSuccessModal = $('#sign-in-success-modal');
-            const invalidCredentialsModal = $('#invalid-credentials-modal');
-            const predictedPriceText = $('#predicted-price');
-            const houseImage = $('#house-image');
-            const modelCoefficients = {
-                bedrooms: 10000,
-                bathrooms: 5000,
-                sqft: 50
-            };
-            const modelIntercept = 50000;
-            const predictBtn = $('#predict-btn');
-            signInBtn.click(function () {
-                signInModal.modal('show');
-            });
-            signInSubmit.click(function () {
-                const username = $('#username').val();
-                const password = $('#password').val();
-                if (username === signInSection.username && password === signInSection.password) {
-                    userSignedIn = true;
-                    signInBtn.hide();
-                    signOutBtn.show();
-                    signInSuccessModal.modal('show');
-                } else {
-                    invalidCredentialsModal.modal('show');
-                }
-            });
-            signOutBtn.click(function () {
-                userSignedIn = false;
-                signInBtn.show();
-                signOutBtn.hide();
-                signOutSuccessModal.modal('show');
-            });
-            predictBtn.click(function () {
-                if (userSignedIn) {
-                    const bedrooms = parseInt($('#bedrooms').val());
-                    const bathrooms = parseInt($('#bathrooms').val());
-                    const sqft = parseInt($('#sqft').val());
-    fetch('/predict', {
-    method: 'POST',
-    headers: {
-        'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ bedrooms, bathrooms, sqft })
-})
-.then(response => response.json())
-.then(data => {
-    predictedPriceText.text(`$${data.price.toFixed(2)}`);
-    $('#price-modal').modal('show');
-});
+    <div class="toast" id="toast" role="status"></div>
 
-                } else {
-                    signInModal.modal('show');
-                }
+    <script>
+        const MODEL = { intercept: 50000, bedrooms: 10000, bathrooms: 5000, sqft: 50 };
+        const state = { signedIn: false, chart: null, lastPrediction: null };
+        const $ = (selector) => document.querySelector(selector);
+        const formatCurrency = (value) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value);
+        const formatCompactCurrency = (value) => value >= 1000000 ? `$${(value / 1000000).toFixed(2)}M` : `$${Math.round(value / 1000)}k`;
+        const calculateLocalPrice = (bedrooms, bathrooms, sqft) => MODEL.intercept + bedrooms * MODEL.bedrooms + bathrooms * MODEL.bathrooms + sqft * MODEL.sqft;
+
+        function showModal() { $('#sign-in-modal').classList.add('open'); $('#username').focus(); }
+        function hideModal() { $('#sign-in-modal').classList.remove('open'); $('#login-error').textContent = ''; }
+        function showToast(message) { const toast = $('#toast'); toast.textContent = message; toast.classList.add('show'); window.clearTimeout(showToast.timeout); showToast.timeout = window.setTimeout(() => toast.classList.remove('show'), 3200); }
+        function setSignedIn(value) {
+            state.signedIn = value;
+            $('#sign-in-btn').style.display = value ? 'none' : 'inline-flex';
+            $('#profile-pill').classList.toggle('visible', value);
+        }
+        function calculateMonthlyPayment(price) {
+            const principal = price * 0.8;
+            const monthlyRate = 0.065 / 12;
+            const payments = 30 * 12;
+            return principal * (monthlyRate * Math.pow(1 + monthlyRate, payments)) / (Math.pow(1 + monthlyRate, payments) - 1);
+        }
+        function buildChart(bedrooms, bathrooms, sqft) {
+            const points = [];
+            const minSqft = Math.max(600, Math.floor((sqft - 800) / 100) * 100);
+            const maxSqft = Math.max(minSqft + 1200, Math.ceil((sqft + 800) / 100) * 100);
+            for (let area = minSqft; area <= maxSqft; area += 100) points.push({ x: area, y: calculateLocalPrice(bedrooms, bathrooms, area) });
+            const currentPrice = calculateLocalPrice(bedrooms, bathrooms, sqft);
+            const ctx = $('#pricing-chart').getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 0, 285); gradient.addColorStop(0, 'rgba(36, 86, 67, .24)'); gradient.addColorStop(1, 'rgba(36, 86, 67, 0)');
+            if (state.chart) state.chart.destroy();
+            state.chart = new Chart(ctx, {
+                type: 'line',
+                data: { datasets: [
+                    { label: 'Estimated value', data: points, parsing: false, borderColor: '#245643', borderWidth: 2.5, backgroundColor: gradient, fill: true, tension: .38, pointRadius: 0, pointHoverRadius: 5 },
+                    { label: 'Your property', data: [{ x: sqft, y: currentPrice }], parsing: false, showLine: false, pointRadius: 7, pointHoverRadius: 9, pointBackgroundColor: '#d97755', pointBorderColor: '#fff', pointBorderWidth: 3 }
+                ]},
+                options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#163b2e', padding: 12, displayColors: false, callbacks: { title: (items) => `${Number(items[0].parsed.x).toLocaleString()} sq ft`, label: (item) => item.datasetIndex === 1 ? `Your estimate: ${formatCurrency(item.parsed.y)}` : `Estimated value: ${formatCurrency(item.parsed.y)}` } } }, scales: { x: { type: 'linear', grid: { display: false }, border: { display: false }, ticks: { color: '#97a29b', font: { family: 'DM Sans', size: 10 }, callback: (value) => `${(value / 1000).toFixed(1)}k` } }, y: { grid: { color: '#edf0ed' }, border: { display: false, dash: [4, 4] }, ticks: { color: '#97a29b', font: { family: 'DM Sans', size: 10 }, callback: (value) => formatCompactCurrency(value) } } } }
             });
-            setInterval(function () {
-                houseImage.attr('src', `https://picsum.photos/200/300?random=${Math.random()}`);
-            }, 10000);
-        });
+            $('#chart-empty').classList.add('hidden');
+        }
+        async function predict(event) {
+            event.preventDefault();
+            if (!state.signedIn) { showModal(); return; }
+            const bedrooms = Number($('#bedrooms').value); const bathrooms = Number($('#bathrooms').value); const sqft = Number($('#sqft').value);
+            if (!bedrooms || !bathrooms || !sqft) { showToast('Please complete the home profile first.'); return; }
+            const button = $('#predict-btn'); button.classList.add('loading'); button.querySelector('span').textContent = 'Calculating…';
+            try {
+                const response = await fetch('/predict', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bedrooms, bathrooms, sqft }) });
+                if (!response.ok) throw new Error('Prediction request failed');
+                const data = await response.json(); const price = Number(data.price); state.lastPrediction = price;
+                $('#price-metric').textContent = formatCurrency(price); $('#price-sub').textContent = `${bedrooms} bed · ${bathrooms} bath · ${sqft.toLocaleString()} sq ft`;
+                $('#ppsf-metric').textContent = formatCurrency(price / sqft); $('#monthly-metric').textContent = formatCurrency(calculateMonthlyPayment(price));
+                $('#insight-title').textContent = 'Space is the big lever'; $('#insight-copy').textContent = `At ${sqft.toLocaleString()} sq ft, every additional 100 sq ft adds roughly $5,000 in this demo model.`; $('#insight-value').textContent = `+${formatCurrency(MODEL.sqft * 100)} / 100 sq ft`;
+                buildChart(bedrooms, bathrooms, sqft); showToast('Valuation updated with your property profile.');
+            } catch (error) { showToast('We could not reach the prediction service. Please try again.'); }
+            finally { button.classList.remove('loading'); button.querySelector('span').textContent = 'Run valuation'; }
+        }
+
+        $('#sign-in-btn').addEventListener('click', showModal);
+        $('#close-modal').addEventListener('click', hideModal);
+        $('#sign-in-modal').addEventListener('click', (event) => { if (event.target === $('#sign-in-modal')) hideModal(); });
+        $('#profile-pill').addEventListener('click', () => { setSignedIn(false); showToast('You have been signed out.'); });
+        $('#sign-in-form').addEventListener('submit', (event) => { event.preventDefault(); if ($('#username').value === 'admin' && $('#password').value === 'password') { setSignedIn(true); hideModal(); showToast('Signed in. Your valuation workspace is ready.'); } else { $('#login-error').textContent = 'That demo username or password is not correct.'; } });
+        $('#prediction-form').addEventListener('submit', predict);
+        document.addEventListener('keydown', (event) => { if (event.key === 'Escape') hideModal(); });
     </script>
 </body>
 </html>
