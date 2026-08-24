@@ -4,6 +4,13 @@ Havenly is a real-estate inspired house price intelligence dashboard. It turns a
 
 > **Important:** This project is a product demonstration. The current prediction endpoint uses a transparent weighted formula rather than a trained machine-learning model, and the sign-in flow uses hardcoded demo credentials. Do not use either approach for production decisions without replacing them with secure authentication and a validated model.
 
+use these credentials 
+
+
+user - admin
+
+password- password
+
 ## Product preview
 
 The interface is designed as a private valuation workspace rather than a generic form. A dark-green real-estate hero panel establishes the property context, while the dashboard pairs a focused home profile form with high-signal valuation metrics and an interactive pricing curve.
